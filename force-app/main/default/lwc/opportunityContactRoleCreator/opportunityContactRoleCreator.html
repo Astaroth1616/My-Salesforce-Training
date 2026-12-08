@@ -10,10 +10,9 @@
             placeholder="Search Contact"
             object-api-name="Contact"
             onchange={handleContactChange}
+            filter={contactFilter}
         >
         </lightning-record-picker>
-
-        <p>Selected contact is: {selectedContact}</p>
 
         <lightning-combobox
                 name="roles"
@@ -22,8 +21,6 @@
                 placeholder="Select Role"
                 options={roles}
                 onchange={handleRoleChange} ></lightning-combobox>
-
-        <p>Selected role is: {selectedRole}</p>
     
         <lightning-input type="checkbox" label="Is Primary?" name="isPrimary" onchange={handleIsPrimaryChange}></lightning-input>
 

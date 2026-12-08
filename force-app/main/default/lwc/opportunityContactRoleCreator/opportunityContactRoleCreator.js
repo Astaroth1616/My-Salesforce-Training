@@ -3,7 +3,6 @@ import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import OppContactRole_OBJECT from '@salesforce/schema/OpportunityContactRole'
 import Role_PICKLIST from '@salesforce/schema/OpportunityContactRole.Role'
 import getAccountId from '@salesforce/apex/OpportunityContactRoleController.getAccountId';
-import getContacts from '@salesforce/apex/OpportunityContactRoleController.getContacts';
 import createOppContactRole from '@salesforce/apex/OpportunityContactRoleController.createOppContactRole';
 
 export default class OpportunityContactRoleCreator extends LightningElement {
@@ -20,69 +19,78 @@ export default class OpportunityContactRoleCreator extends LightningElement {
     error = false;
     message;
 
-    contactFilter = {
-        criteria: [{
-            fieldPath: "AccountId",
-            operator: "eq",
-            value: this.accId
-        }]
-    };
+    connectedCallback(){
+        getAccountId({oppId: this.recordId})
+        .then(result => {
+            this.accId = result;
+        })
+        .catch(error => {
+            this.error = true;
+            this.message = error.body?.message || 'Unable to retrieve account Id';
+        })
+    }
 
+    get contactFilter() {
+        return {
+            criteria: [{
+                fieldPath: 'AccountId',
+                operator: 'eq',
+                value: this.accId
+            }]
+        };
+    }
 
-    @wire(getObjectInfo, {objectApiName: OppContactRole_OBJECT})
-    oppConRoleInfo;
+    recordTypeId;
+
+    @wire(getObjectInfo, {
+        objectApiName: OppContactRole_OBJECT
+    })
+    getOppConRoleInfo({ data, error }) {
+        if (data) {
+            console.log('Object Info:', JSON.stringify(data));
+            console.log('Record Type ID:', data.defaultRecordTypeId);
+
+            this.recordTypeId = data.defaultRecordTypeId;
+
+        } else if (error) {
+            console.error('Object Info Error:', JSON.stringify(error));
+        }
+    }
 
     @wire(getPicklistValues, {
-        recordTypeId: '$oppConRoleInfo.data.defaultRecordTypeId',
+        recordTypeId: '012000000000000AAA',
         fieldApiName: Role_PICKLIST
     })
-    getRoles({data, error}){
-        if(data){
-            this.roles = data;
-            this.message = undefined;
-        }else if(error){
+    getRoles({ data, error }) {
+        if (data) {
+            this.roles = data.values;
+
+            console.log('Roles:', JSON.stringify(data.values));
+
+        } else if (error) {
+            console.error('Picklist Error:', JSON.stringify(error));
+
             this.error = true;
-            this.message = error.body?.message || 'Unable to retrieve roles';
+            this.message = error.body?.message ||
+                'Unable to retrieve roles';
         }
     }
-
-    @wire(getAccountId, { oppId: '$recordId' })
-    getAccId({data, error}){
-        if(data){
-            this.accId = data;
-            this.message = undefined;
-        }else if(error){
-            this.error = true;
-            this.message = error.body?.message || 'Unable to retrieve account';
-        }
-    }
-
-    @wire(getContacts, { accId: '$accId' })
-    getContacts({data, error}){
-        if(data){
-            this.contacts = data;
-            this.message = undefined;
-        }else if(error){
-            this.error = true;
-            this.message = error.body?.message || 'Unable to retrieve contacts';
-        }
-    }
-
+    
     handleRoleChange(event){
         this.selectedRole = event.detail.value;
     }
 
     handleContactChange(event){
-        this.selectedContact = event.detail.value;
+        this.selectedContact = event.detail.recordId;
     }
 
     handleIsPrimaryChange(event){
-        this.isPrimary = event.detail.value;
+        this.isPrimary = event.detail.checked;
     }
 
-    async handleSubmit(){
-        await createOppContactRole({
-            oppId: '$recordId',
+    handleSubmit(){
+        createOppContactRole({
+            oppId: this.recordId,
             conId: this.selectedContact,
             role: this.selectedRole,
             isPrimary: this.isPrimary, 

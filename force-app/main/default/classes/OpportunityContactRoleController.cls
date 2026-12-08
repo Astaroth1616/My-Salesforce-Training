@@ -5,11 +5,6 @@ public with sharing class OpportunityContactRoleController {
         return [SELECT AccountId FROM Opportunity WHERE Id =: oppId WITH USER_MODE LIMIT 1].AccountId;
     }
 
-    @AuraEnabled(cacheable = true)
-    public static List<Contact> getContacts(Id accId){
-        return [SELECT Id, Name, Email FROM Contact WHERE AccountId =: accId WITH USER_MODE ORDER BY Name];
-    }
-
     @AuraEnabled
     public static Id createOppContactRole(Id oppId, Id conId, String role, Boolean isPrimary){
         try {
