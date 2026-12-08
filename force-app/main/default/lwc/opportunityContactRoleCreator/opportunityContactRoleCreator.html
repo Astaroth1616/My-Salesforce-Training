@@ -1,0 +1,32 @@
+<template>
+        <template lwc:if={error}>
+
+            <p class="slds-m-bottom_small">
+                {message}
+            </p>
+        </template>
+        
+        <lightning-combobox
+                name="contacts"
+                label="Contacts"
+                value={selectedContact}
+                placeholder="Select Contact"
+                options={contacts}
+                onchange={handleContactChange} ></lightning-combobox>
+
+        <p>Selected contact is: {selectedContact}</p>
+
+        <lightning-combobox
+                name="roles"
+                label="Roles"
+                value={selectedRole}
+                placeholder="Select Role"
+                options={roles}
+                onchange={handleRoleChange} ></lightning-combobox>
+
+        <p>Selected role is: {selectedRole}</p>
+    
+        <lightning-input type="checkbox" label="Is Primary?" name="isPrimary" onchange={handleIsPrimaryChange}></lightning-input>
+
+        <lightning-button label="Neutral" title="Non-primary action" onclick={handleSubmit} class="slds-m-left_x-small"></lightning-button>
+</template>
