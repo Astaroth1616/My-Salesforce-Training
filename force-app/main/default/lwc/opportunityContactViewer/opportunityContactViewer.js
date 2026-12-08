@@ -16,7 +16,7 @@ export default class OpportunityContactViewer extends LightningElement {
     popList(result){
         this.wiredResult = result;
 
-        var { data, error } = result;
+        const { data, error } = result;
 
         if(data){
             this.oppContactRoleList = data;
@@ -39,7 +39,7 @@ export default class OpportunityContactViewer extends LightningElement {
     async handleRefresh(){
         this.loading = true;
         try{
-            await refreshApex(this.oppContactRoleList);
+            await refreshApex(this.wiredResult);
         }catch(error){
             this.error = true;
             this.errorMessage = error.body?.message || 'Unable to refresh contacts.';

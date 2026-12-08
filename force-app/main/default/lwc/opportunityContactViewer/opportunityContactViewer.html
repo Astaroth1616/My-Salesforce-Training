@@ -6,16 +6,21 @@
         <div class="slds-p-around_medium">
 
             <lightning-button-icon
-                icon-name="utility:settings"
-                variant="bare"
-                alternative-text="Settings"
-                icon-class="slds-m-around_medium"
-                onclick={handleRefresh}
-            >
+                icon-name="utility:refresh"
+                alternative-text="Refresh Contacts"
+                title="Refresh Contacts"
+                disabled={loading}
+                onclick={handleRefresh}>
             </lightning-button-icon>
 
             <template lwc:if={loading}>
                 <lightning-spinner variant="brand" size="large"> </lightning-spinner>
+            </template>
+
+            <template lwc:elseif={error}>
+                <p class="slds-text-color_error">
+                    {errorMessage}
+                </p>
             </template>
 
             <template lwc:elseif={hasContacts}>
@@ -43,12 +48,6 @@
 
                 </template>
 
-            </template>
-
-            <template lwc:elseif={error}>
-                <p class="slds-text-color_error">
-                    {errorMessage}
-                </p>
             </template>
 
             <template lwc:else>
