@@ -28,6 +28,7 @@ export default class OpportunityContactViewer extends LightningElement {
             this.errorMessage = error.body?.message || 'Unable to load contacts.';
             this.error = true;
             this.loading = false
+            this.oppContactRoleList = [];
         }
 
     }
