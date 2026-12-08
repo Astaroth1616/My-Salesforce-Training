@@ -1,18 +1,17 @@
 <template>
         <template lwc:if={error}>
-
             <p class="slds-m-bottom_small">
                 {message}
             </p>
         </template>
-        
-        <lightning-combobox
-                name="contacts"
-                label="Contacts"
-                value={selectedContact}
-                placeholder="Select Contact"
-                options={contacts}
-                onchange={handleContactChange} ></lightning-combobox>
+
+        <lightning-record-picker
+            label="Contacts"
+            placeholder="Search Contact"
+            object-api-name="Contact"
+            onchange={handleContactChange}
+        >
+        </lightning-record-picker>
 
         <p>Selected contact is: {selectedContact}</p>
 

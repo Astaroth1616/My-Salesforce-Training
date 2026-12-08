@@ -14,11 +14,19 @@ export default class OpportunityContactRoleCreator extends LightningElement {
     contacts = [];
 
     accId;
-    selectedRole;
-    selectedContact;
+    selectedRole = '';
+    selectedContact = '';
     isPrimary = false;
     error = false;
     message;
+
+    contactFilter = {
+        criteria: [{
+            fieldPath: "AccountId",
+            operator: "eq",
+            value: this.accId
+        }]
+    };
 
 
     @wire(getObjectInfo, {objectApiName: OppContactRole_OBJECT})
@@ -28,7 +36,7 @@ export default class OpportunityContactRoleCreator extends LightningElement {
         recordTypeId: '$oppConRoleInfo.data.defaultRecordTypeId',
         fieldApiName: Role_PICKLIST
     })
-    wiredRoles({data, error}){
+    getRoles({data, error}){
         if(data){
             this.roles = data;
             this.message = undefined;
@@ -50,7 +58,7 @@ export default class OpportunityContactRoleCreator extends LightningElement {
     }
 
     @wire(getContacts, { accId: '$accId' })
-    getAccId({data, error}){
+    getContacts({data, error}){
         if(data){
             this.contacts = data;
             this.message = undefined;
@@ -72,7 +80,7 @@ export default class OpportunityContactRoleCreator extends LightningElement {
         this.isPrimary = event.detail.value;
     }
 
-    async handleSubmit(event){
+    async handleSubmit(){
         await createOppContactRole({
             oppId: '$recordId',
             conId: this.selectedContact,
