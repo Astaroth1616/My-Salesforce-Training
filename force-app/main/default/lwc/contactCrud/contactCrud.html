@@ -1,0 +1,84 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="standard:contact">
+        <template lwc:if={isLoading}>
+            <lightning-spinner alternative-text="Working"></lightning-spinner>
+        </template>
+
+        <div class="slds-var-p-around_medium">
+            <h2 class="slds-text-heading_small slds-var-m-bottom_medium">{formTitle}</h2>
+
+            <lightning-layout multiple-rows pull-to-boundary="small">
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <lightning-input
+                        name="FirstName"
+                        label="First Name"
+                        value={contact.FirstName}
+                        onchange={handleInputChange}
+                    ></lightning-input>
+                </lightning-layout-item>
+
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <lightning-input
+                        name="LastName"
+                        label="Last Name"
+                        value={contact.LastName}
+                        onchange={handleInputChange}
+                        required
+                    ></lightning-input>
+                </lightning-layout-item>
+
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <lightning-input
+                        name="Email"
+                        type="email"
+                        label="Email"
+                        value={contact.Email}
+                        onchange={handleInputChange}
+                    ></lightning-input>
+                </lightning-layout-item>
+
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <lightning-input
+                        name="Phone"
+                        type="tel"
+                        label="Phone"
+                        value={contact.Phone}
+                        onchange={handleInputChange}
+                    ></lightning-input>
+                </lightning-layout-item>
+            </lightning-layout>
+
+            <div class="slds-var-m-top_small">
+                <lightning-button
+                    label="Save"
+                    variant="brand"
+                    onclick={handleSave}
+                    disabled={isLoading}
+                ></lightning-button>
+                <template lwc:if={isEditing}>
+                    <lightning-button
+                        class="slds-var-m-left_small"
+                        label="Cancel"
+                        onclick={handleCancel}
+                    ></lightning-button>
+                </template>
+            </div>
+
+            <template lwc:if={error}>
+                <div class="slds-text-color_error slds-var-m-top_medium" role="alert">
+                    {error}
+                </div>
+            </template>
+
+            <div class="slds-var-m-top_large">
+                <lightning-datatable
+                    key-field="Id"
+                    data={contacts}
+                    columns={columns}
+                    onrowaction={handleRowAction}
+                    hide-checkbox-column
+                ></lightning-datatable>
+            </div>
+        </div>
+    </lightning-card>
+</template>

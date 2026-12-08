@@ -1,0 +1,49 @@
+import { LightningElement, api, wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
+import getOppContactRoles from '@salesforce/apex/ContactViewController.getOppContactRoles';
+
+export default class OpportunityContactViewer extends LightningElement {
+
+    @api recordId;
+
+    wiredResult;
+    oppContactRoleList = [];
+    loading = true;
+    errorMessage;
+    error;
+
+    @wire(getOppContactRoles, {oppId: '$recordId'})
+    popList(result){
+        this.wiredResult = result;
+
+        var { data, error } = result;
+
+        if(data){
+            this.oppContactRoleList = data;
+            this.errorMessage = undefined;
+            this.error = false;
+            this.loading = false;
+        }else if(error){
+            console.error(error)
+            this.errorMessage = error.body?.message || 'Unable to load contacts.';
+            this.error = true;
+            this.loading = false
+        }
+
+    }
+
+    get hasContacts(){
+        return this.oppContactRoleList.length > 0;
+    }
+
+    async handleRefresh(){
+
+        try{
+            await refreshApex(this.oppContactRoleList);
+        }catch(error){
+            this.error = true;
+            this.errorMessage = error.body?.message || 'Unable to refresh contacts.';
+        }
+    }
+
+}

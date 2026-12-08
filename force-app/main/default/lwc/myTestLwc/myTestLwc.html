@@ -1,0 +1,23 @@
+<template>
+    <lightning-card title="My First LWC" icon-name="standard:contact">
+        <div class="slds-var-p-around_medium">
+            <lightning-input
+                label="Your name"
+                value={name}
+                onchange={handleNameChange}
+            ></lightning-input>
+
+            <p class="slds-var-m-top_medium slds-text-heading_small" data-id="greeting">
+                {greeting}
+            </p>
+
+            <lightning-button
+                class="slds-var-m-top_medium"
+                label="Reset"
+                variant="neutral"
+                disabled={isResetDisabled}
+                onclick={handleReset}
+            ></lightning-button>
+        </div>
+    </lightning-card>
+</template>

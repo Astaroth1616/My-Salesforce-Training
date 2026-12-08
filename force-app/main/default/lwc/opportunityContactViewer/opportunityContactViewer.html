@@ -1,0 +1,61 @@
+<template>
+    <lightning-card
+        title="Opportunity Contacts"
+        icon-name="standard:contact">
+
+        <div class="slds-p-around_medium">
+
+            <lightning-button-icon
+                icon-name="utility:settings"
+                variant="bare"
+                alternative-text="Settings"
+                icon-class="slds-m-around_medium"
+                onclick={handleRefresh}
+            >
+            </lightning-button-icon>
+
+            <template lwc:if={loading}>
+                <lightning-spinner variant="brand" size="large"> </lightning-spinner>
+            </template>
+
+            <template lwc:elseif={hasContacts}>
+
+                <template for:each={oppContactRoleList} for:item="con">
+
+                    <div key={con.Id} class="slds-box slds-m-bottom_small">
+
+                        <p>
+                            <strong>{con.Contact.Name}</strong>
+                        </p>
+
+                        <p>Role: {con.Role}</p>
+
+                        <p>Email: {con.Contact.Email}</p>
+
+                        <lightning-input
+                            type="checkbox"
+                            label="Primary Contact"
+                            checked={con.IsPrimary}
+                            disabled>
+                        </lightning-input>
+
+                    </div>
+
+                </template>
+
+            </template>
+
+            <template lwc:elseif={error}>
+                <p class="slds-text-color_error">
+                    {errorMessage}
+                </p>
+            </template>
+
+            <template lwc:else>
+                <p>No contacts found for this opportunity.</p>
+            </template>
+
+        </div>
+
+    </lightning-card>
+</template>
