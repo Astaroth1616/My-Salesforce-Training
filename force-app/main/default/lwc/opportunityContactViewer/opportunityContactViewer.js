@@ -37,12 +37,14 @@ export default class OpportunityContactViewer extends LightningElement {
     }
 
     async handleRefresh(){
-
+        this.loading = true;
         try{
             await refreshApex(this.oppContactRoleList);
         }catch(error){
             this.error = true;
             this.errorMessage = error.body?.message || 'Unable to refresh contacts.';
+        }finally{
+            this.loading = false;
         }
     }
 
