@@ -18,6 +18,7 @@ export default class OpportunityContactRoleCreator extends LightningElement {
     isPrimary = false;
     error = false;
     message;
+    loading = false;
 
     connectedCallback(){
         getAccountId({oppId: this.recordId})
@@ -47,11 +48,7 @@ export default class OpportunityContactRoleCreator extends LightningElement {
     })
     getOppConRoleInfo({ data, error }) {
         if (data) {
-            console.log('Object Info:', JSON.stringify(data));
-            console.log('Record Type ID:', data.defaultRecordTypeId);
-
             this.recordTypeId = data.defaultRecordTypeId;
-
         } else if (error) {
             console.error('Object Info Error:', JSON.stringify(error));
         }
@@ -64,15 +61,9 @@ export default class OpportunityContactRoleCreator extends LightningElement {
     getRoles({ data, error }) {
         if (data) {
             this.roles = data.values;
-
-            console.log('Roles:', JSON.stringify(data.values));
-
         } else if (error) {
-            console.error('Picklist Error:', JSON.stringify(error));
-
             this.error = true;
-            this.message = error.body?.message ||
-                'Unable to retrieve roles';
+            this.message = error.body?.message || 'Unable to retrieve roles';
         }
     }
     
@@ -89,19 +80,23 @@ export default class OpportunityContactRoleCreator extends LightningElement {
     }
 
     handleSubmit(){
+        this.loading = true;
         createOppContactRole({
-            oppId: this.recordId,
-            conId: this.selectedContact,
-            role: this.selectedRole,
+            oppId: this.recordId || null,
+            conId: this.selectedContact  || null,
+            role: this.selectedRole  || null,
             isPrimary: this.isPrimary, 
         }).then(result => {
             console.log("Success: " + result);
-            this.message = 'Opportunity Contact Role Created! ' + result;
+            this.message = 'Opportunity Contact Role Created! Id: ' + result;
             this.error = false;
+            this.loading = false;
+
         }).catch(error => {
             console.error("Error " + error);
             this.error = true;
             this.message = error.body?.message || 'Failed to create Opportunity Contact Role.'
+            this.loading = false;
         })
     }
 }

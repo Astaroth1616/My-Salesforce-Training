@@ -1,8 +1,14 @@
 <template>
+
+    <template lwc:if={loading}>
+        <div class="exampleHolder">
+            <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+        </div>
+    </template>
+
+    <template lwc:else>
         <template lwc:if={error}>
-            <p class="slds-m-bottom_small">
-                {message}
-            </p>
+            <p class="slds-m-bottom_small"> {message} </p>
         </template>
 
         <lightning-record-picker
@@ -11,6 +17,7 @@
             object-api-name="Contact"
             onchange={handleContactChange}
             filter={contactFilter}
+            required
         >
         </lightning-record-picker>
 
@@ -25,4 +32,7 @@
         <lightning-input type="checkbox" label="Is Primary?" name="isPrimary" onchange={handleIsPrimaryChange}></lightning-input>
 
         <lightning-button label="Neutral" title="Non-primary action" onclick={handleSubmit} class="slds-m-left_x-small"></lightning-button>
+    </template>
+
+        
 </template>
