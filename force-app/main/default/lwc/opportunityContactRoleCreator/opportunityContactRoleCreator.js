@@ -80,6 +80,12 @@ export default class OpportunityContactRoleCreator extends LightningElement {
         this.isPrimary = event.target.checked;
     }
 
+    handleReset(){
+        this.selectedRole = '';
+        this.selectedContact = '';
+        this.isPrimary = false;
+    }
+
     handleSubmit(){
         this.loading = true;
         createOppContactRole({
