@@ -17,6 +17,7 @@ export default class OpportunityContactRoleCreator extends LightningElement {
     selectedContact = '';
     isPrimary = false;
     error = false;
+    success = false;
     message;
     loading = false;
 
@@ -76,7 +77,7 @@ export default class OpportunityContactRoleCreator extends LightningElement {
     }
 
     handleIsPrimaryChange(event){
-        this.isPrimary = event.detail.checked;
+        this.isPrimary = event.target.checked;
     }
 
     handleSubmit(){
@@ -90,12 +91,16 @@ export default class OpportunityContactRoleCreator extends LightningElement {
             console.log("Success: " + result);
             this.message = 'Opportunity Contact Role Created! Id: ' + result;
             this.error = false;
-            this.loading = false;
-
+            this.success = true;
         }).catch(error => {
             console.error("Error " + error);
             this.error = true;
             this.message = error.body?.message || 'Failed to create Opportunity Contact Role.'
+        }).finally(() => {
+            this.selectedContact = '';
+            this.selectedRole = '';
+            this.isPrimary = false;
+            this.success = false;
             this.loading = false;
         })
     }

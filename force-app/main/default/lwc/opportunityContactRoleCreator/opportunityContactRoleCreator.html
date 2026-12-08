@@ -6,33 +6,37 @@
         </div>
     </template>
 
-    <template lwc:else>
-        <template lwc:if={error}>
-            <p class="slds-m-bottom_small"> {message} </p>
-        </template>
-
-        <lightning-record-picker
-            label="Contacts"
-            placeholder="Search Contact"
-            object-api-name="Contact"
-            onchange={handleContactChange}
-            filter={contactFilter}
-            required
-        >
-        </lightning-record-picker>
-
-        <lightning-combobox
-                name="roles"
-                label="Roles"
-                value={selectedRole}
-                placeholder="Select Role"
-                options={roles}
-                onchange={handleRoleChange} ></lightning-combobox>
-    
-        <lightning-input type="checkbox" label="Is Primary?" name="isPrimary" onchange={handleIsPrimaryChange}></lightning-input>
-
-        <lightning-button label="Neutral" title="Non-primary action" onclick={handleSubmit} class="slds-m-left_x-small"></lightning-button>
+    <template lwc:if={error}>
+        <p class="slds-m-bottom_small"> {message} </p>
     </template>
 
-        
+    <template lwc:if={success}>
+        <p class="slds-m-bottom_small"> {message} </p>
+    </template>
+
+    <lightning-record-picker
+        label="Contacts"
+        placeholder="Search Contact"
+        object-api-name="Contact"
+        onchange={handleContactChange}
+        filter={contactFilter}
+        required
+    >
+    </lightning-record-picker>
+
+    <lightning-combobox
+        name="roles"
+        label="Roles"
+        value={selectedRole}
+        placeholder="Select Role"
+        options={roles}
+        onchange={handleRoleChange} 
+        required
+    >
+    </lightning-combobox>
+
+    <lightning-input type="checkbox" label="Is Primary?" name="isPrimary" onchange={handleIsPrimaryChange}></lightning-input>
+
+    <lightning-button label="Submit" title="Submit" onclick={handleSubmit} class="slds-m-left_x-small" disabled={loading}></lightning-button>
+   
 </template>

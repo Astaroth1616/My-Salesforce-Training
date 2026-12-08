@@ -3,6 +3,12 @@
 	<types>
 		<members>AddPrimaryContact</members>
 		<members>AddPrimaryContactTest</members>
+		<members>AccountDescriptionBatch</members>
+		<members>AccountDescriptionBatchScheduler</members>
+		<members>AccountDescriptionBatchSchedulerTest</members>
+		<members>AccountDescriptionBatchTest</members>
+		<members>AccountRatingUpdateQueueable</members>
+		<members>AccountRatingUpdateQueueableTest</members>
 		<name>ApexClass</name>
 	</types>
 	<version>68.0</version>
