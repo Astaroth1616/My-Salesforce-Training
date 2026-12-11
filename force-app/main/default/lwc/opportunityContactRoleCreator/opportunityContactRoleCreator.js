@@ -1,35 +1,46 @@
-import { LightningElement, api, wire } from 'lwc';
-import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
-import OppContactRole_OBJECT from '@salesforce/schema/OpportunityContactRole'
-import Role_PICKLIST from '@salesforce/schema/OpportunityContactRole.Role'
+import { api, wire } from 'lwc';
+import LightningModal from 'lightning/modal';
+import { getPicklistValues } from 'lightning/uiObjectInfoApi';
+import Role_PICKLIST from '@salesforce/schema/OpportunityContactRole.Role';
 import getAccountId from '@salesforce/apex/OpportunityContactRoleController.getAccountId';
 import createOppContactRole from '@salesforce/apex/OpportunityContactRoleController.createOppContactRole';
 
-export default class OpportunityContactRoleCreator extends LightningElement {
-
+export default class OpportunityContactRoleCreator extends LightningModal {
     @api recordId;
 
     roles = [];
-    contacts = [];
-
     accId;
     selectedRole = '';
     selectedContact = '';
     isPrimary = false;
     error = false;
-    success = false;
     message;
-    loading = false;
+    loading = true;
 
-    connectedCallback(){
-        getAccountId({oppId: this.recordId})
-        .then(result => {
-            this.accId = result;
-        })
-        .catch(error => {
+    connectedCallback() {
+        if (!this.recordId) {
             this.error = true;
-            this.message = error.body?.message || 'Unable to retrieve account Id';
-        })
+            this.message = 'An Opportunity record ID is required.';
+            this.loading = false;
+            return;
+        }
+
+        getAccountId({ oppId: this.recordId })
+            .then((result) => {
+                this.accId = result;
+
+                if (!result) {
+                    this.error = true;
+                    this.message = 'This Opportunity must have an Account before a contact role can be added.';
+                }
+            })
+            .catch((error) => {
+                this.error = true;
+                this.message = error.body?.message || 'Unable to retrieve the Opportunity Account.';
+            })
+            .finally(() => {
+                this.loading = false;
+            });
     }
 
     get contactFilter() {
@@ -42,17 +53,8 @@ export default class OpportunityContactRoleCreator extends LightningElement {
         };
     }
 
-    recordTypeId;
-
-    @wire(getObjectInfo, {
-        objectApiName: OppContactRole_OBJECT
-    })
-    getOppConRoleInfo({ data, error }) {
-        if (data) {
-            this.recordTypeId = data.defaultRecordTypeId;
-        } else if (error) {
-            console.error('Object Info Error:', JSON.stringify(error));
-        }
+    get isSubmitDisabled() {
+        return this.loading || !this.accId || !this.selectedContact || !this.selectedRole;
     }
 
     @wire(getPicklistValues, {
@@ -68,46 +70,56 @@ export default class OpportunityContactRoleCreator extends LightningElement {
         }
     }
     
-    handleRoleChange(event){
+    handleRoleChange(event) {
         this.selectedRole = event.detail.value;
     }
 
-    handleContactChange(event){
+    handleContactChange(event) {
         this.selectedContact = event.detail.recordId;
     }
 
-    handleIsPrimaryChange(event){
+    handleIsPrimaryChange(event) {
         this.isPrimary = event.target.checked;
     }
 
-    handleReset(){
-        this.selectedRole = '';
-        this.selectedContact = '';
-        this.isPrimary = false;
+    handleCancel() {
+        this.close();
     }
 
-    handleSubmit(){
+    async handleSave() {
+        const fields = [...this.template.querySelectorAll('lightning-record-picker, lightning-combobox')];
+        const isValid = fields.reduce((valid, field) => {
+            field.reportValidity();
+            return valid && field.checkValidity();
+        }, true);
+
+        if (!isValid || this.isSubmitDisabled) {
+            return;
+        }
+
         this.loading = true;
-        createOppContactRole({
-            oppId: this.recordId || null,
-            conId: this.selectedContact  || null,
-            role: this.selectedRole  || null,
-            isPrimary: this.isPrimary, 
-        }).then(result => {
-            console.log("Success: " + result);
-            this.message = 'Opportunity Contact Role Created! Id: ' + result;
-            this.error = false;
-            this.success = true;
-        }).catch(error => {
-            console.error("Error " + error);
+        this.disableClose = true;
+        this.error = false;
+
+        try {
+            const contactRoleId = await createOppContactRole({
+                oppId: this.recordId,
+                conId: this.selectedContact,
+                role: this.selectedRole,
+                isPrimary: this.isPrimary
+            });
+
+            this.close({
+                success: true,
+                contactRoleId,
+                message: 'Opportunity Contact Role created.'
+            });
+        } catch (error) {
             this.error = true;
-            this.message = error.body?.message || 'Failed to create Opportunity Contact Role.'
-        }).finally(() => {
-            this.selectedContact = '';
-            this.selectedRole = '';
-            this.isPrimary = false;
-            this.success = false;
+            this.message = error.body?.message || 'Failed to create the Opportunity Contact Role.';
+        } finally {
+            this.disableClose = false;
             this.loading = false;
-        })
+        }
     }
 }

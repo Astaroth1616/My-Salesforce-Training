@@ -1,6 +1,7 @@
 import { LightningElement, api, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
 import getOppContactRoles from '@salesforce/apex/ContactViewController.getOppContactRoles';
+import OpportunityContactRoleCreator from 'c/opportunityContactRoleCreator';
 
 export default class OpportunityContactViewer extends LightningElement {
 
@@ -46,6 +47,22 @@ export default class OpportunityContactViewer extends LightningElement {
             this.errorMessage = error.body?.message || 'Unable to refresh contacts.';
         }finally{
             this.loading = false;
+        }
+    }
+
+    async handleOpenModal() {
+        try {
+            const result = await OpportunityContactRoleCreator.open({
+                size: 'medium',
+                recordId: this.recordId
+            });
+
+            if (result?.success) {
+                await this.handleRefresh();
+            }
+        } catch (error) {
+            this.error = true;
+            this.errorMessage = error.body?.message || error.message || 'Unable to open the contact role form.';
         }
     }
 

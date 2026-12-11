@@ -1,11 +1,8 @@
 <template>
-    <lightning-card
-        title="Add Opportunity Contact Role"
-        icon-name="standard:opportunity_contact_role">
+    <lightning-modal-header label="Add Opportunity Contact Role"></lightning-modal-header>
 
+    <lightning-modal-body>
         <div class="slds-p-around_medium slds-is-relative">
-
-            <!-- Loading Spinner -->
             <template lwc:if={loading}>
                 <lightning-spinner
                     alternative-text="Processing request"
@@ -13,67 +10,44 @@
                 </lightning-spinner>
             </template>
 
-            <!-- Error Message -->
             <template lwc:if={error}>
                 <div
                     class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium"
                     role="alert">
-
                     <span>{message}</span>
-
                 </div>
             </template>
 
-            <!-- Success Message -->
-            <template lwc:if={success}>
-                <div
-                    class="slds-text-color_success slds-m-bottom_medium"
-                    role="status">
+            <template lwc:if={accId}>
+                <div class="slds-m-bottom_medium">
+                    <lightning-record-picker
+                        label="Contact"
+                        placeholder="Search Contacts..."
+                        object-api-name="Contact"
+                        value={selectedContact}
+                        filter={contactFilter}
+                        onchange={handleContactChange}
+                        disabled={loading}
+                        required>
+                    </lightning-record-picker>
 
-                    {message}
-
+                    <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
+                        Only Contacts associated with this Opportunity's Account are available.
+                    </p>
                 </div>
-            </template>
 
-            <!-- Contact -->
-            <div class="slds-m-bottom_medium">
-
-                <lightning-record-picker
-                    label="Contact"
-                    placeholder="Search Contacts..."
-                    object-api-name="Contact"
-                    value={selectedContact}
-                    filter={contactFilter}
-                    onchange={handleContactChange}
-                    disabled={loading}
-                    required>
-                </lightning-record-picker>
-
-                <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">
-                    Only Contacts associated with this Opportunity's
-                    Account are available.
-                </p>
-
-            </div>
-
-            <!-- Role -->
-            <div class="slds-m-bottom_medium">
-
-                <lightning-combobox
-                    name="role"
-                    label="Role"
-                    value={selectedRole}
-                    placeholder="Select a Role"
-                    options={roles}
-                    onchange={handleRoleChange}
-                    disabled={loading}
-                    required>
-                </lightning-combobox>
-
-            </div>
-
-            <!-- Primary Contact -->
-            <div class="slds-m-bottom_medium">
+                <div class="slds-m-bottom_medium">
+                    <lightning-combobox
+                        name="role"
+                        label="Role"
+                        value={selectedRole}
+                        placeholder="Select a Role"
+                        options={roles}
+                        onchange={handleRoleChange}
+                        disabled={loading}
+                        required>
+                    </lightning-combobox>
+                </div>
 
                 <lightning-input
                     type="checkbox"
@@ -84,34 +58,23 @@
                     disabled={loading}
                     field-level-help="Designate this Contact as the primary Contact for the Opportunity.">
                 </lightning-input>
-
-            </div>
-
+            </template>
         </div>
+    </lightning-modal-body>
 
-        <!-- Footer -->
-        <div slot="footer">
+    <lightning-modal-footer>
+        <lightning-button
+            label="Cancel"
+            onclick={handleCancel}
+            disabled={loading}>
+        </lightning-button>
 
-            <div class="slds-grid slds-grid_align-end">
-
-                <lightning-button
-                    label="Clear"
-                    variant="neutral"
-                    onclick={handleReset}
-                    disabled={loading}
-                    class="slds-m-right_small">
-                </lightning-button>
-
-                <lightning-button
-                    label="Add Contact Role"
-                    variant="brand"
-                    onclick={handleSubmit}
-                    disabled={isSubmitDisabled}>
-                </lightning-button>
-
-            </div>
-
-        </div>
-
-    </lightning-card>
+        <lightning-button
+            class="slds-m-left_small"
+            label="Save"
+            variant="brand"
+            onclick={handleSave}
+            disabled={isSubmitDisabled}>
+        </lightning-button>
+    </lightning-modal-footer>
 </template>
